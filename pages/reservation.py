@@ -1,11 +1,9 @@
-from core.db import connexion
-
 """US10 - Interface de réservation (SCRUM-18)."""
-
 from datetime import datetime
 import sqlite3
 import streamlit as st
 
+from core.db import connexion
 from services.reservation_service import (
     ErreurReservation,
     recapitulatif,
