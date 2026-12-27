@@ -1,27 +1,16 @@
 """US07 - Le médecin gère ses créneaux."""
-import sqlite3
 from datetime import date, datetime, time, timedelta
 
 import streamlit as st
 
+from core.db import connexion
 from services import creneau_service as service
-
-
-def base_exemple() -> sqlite3.Connection:
-    """TEMPORAIRE : à remplacer par la connexion de core/db.py."""
-    if "base_creneaux" not in st.session_state:
-        c = sqlite3.connect(":memory:", check_same_thread=False)
-        c.executescript("""
-        CREATE TABLE creneau (id INTEGER PRIMARY KEY, medecin_id, debut, fin);
-        CREATE TABLE rendez_vous (creneau_id, statut);
-        """)
-        st.session_state["base_creneaux"] = c
-    return st.session_state["base_creneaux"]
 
 
 def executer(action, message):
     try:
-        action()
+        with connexion() as cx:
+            action(cx)
     except ValueError as erreur:
         st.error(str(erreur))
     else:
@@ -38,9 +27,11 @@ def saisie(cle, debut: datetime, duree=30):
 
 
 st.title("Mes créneaux")
-conn = base_exemple()
-# TEMPORAIRE : médecin 1 tant que la connexion médecin (US17) n'existe pas.
-medecin = (st.session_state.get("utilisateur") or {}).get("id", 1)
+utilisateur = st.session_state.get("utilisateur")
+if not utilisateur or utilisateur["role"] != "medecin":
+    st.error("Page réservée aux médecins.")
+    st.stop()
+medecin = utilisateur["id"]
 
 if "message" in st.session_state:
     st.success(st.session_state.pop("message"))
@@ -50,10 +41,11 @@ with st.form("ajout"):
     debut, fin = saisie("ajout", datetime.combine(date.today() + timedelta(1), time(9)))
     semaines = st.number_input("Nombre de semaines", 1, 12, 1)
     if st.form_submit_button("Ajouter", type="primary"):
-        executer(lambda: service.ajouter_creneaux(conn, medecin, debut, fin, semaines),
+        executer(lambda cx: service.ajouter_creneaux(cx, medecin, debut, fin, semaines),
                  "Créneau ajouté.")
 
-creneaux = service.lister_creneaux(conn, medecin)
+with connexion() as cx:
+    creneaux = service.lister_creneaux(cx, medecin)
 if not creneaux:
     st.info("Aucun créneau. Ajoutez-en un avec le formulaire.")
 
@@ -64,9 +56,8 @@ for c in creneaux:
     with st.expander(f"{d:%d/%m/%Y %H:%M} ({duree} min) · {etat}"):
         nouveau, nouvelle_fin = saisie(c["id"], d, duree)
         if st.button("Modifier", key=f"m{c['id']}"):
-            executer(lambda: service.modifier_creneau(
-                conn, medecin, c["id"], nouveau, nouvelle_fin), "Créneau modifié.")
+            executer(lambda cx: service.modifier_creneau(
+                cx, medecin, c["id"], nouveau, nouvelle_fin), "Créneau modifié.")
         if st.button("Supprimer", key=f"s{c['id']}"):
-            executer(lambda: service.supprimer_creneau(conn, medecin, c["id"]),
+            executer(lambda cx: service.supprimer_creneau(cx, medecin, c["id"]),
                      "Créneau supprimé.")
-            
