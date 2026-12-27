@@ -1,3 +1,5 @@
+from core.db import connexion
+
 """US10 - Interface de réservation (SCRUM-18)."""
 
 from datetime import datetime
@@ -77,7 +79,8 @@ try:
         )
 
     if confirmer:
-        numero = reserver(patient["id"], cid, attendu=c)
+        with connexion() as cx:
+            numero = reserver(cx, patient["id"], cid, attendu=c)
 
         st.session_state.pop("creneau_id", None)
 

@@ -1,3 +1,5 @@
+import sqlite3
+
 """US10 - Réservation d'un rendez-vous (SCRUM-18)."""
 
 from datetime import datetime
@@ -52,34 +54,48 @@ def recapitulatif(creneau_id):
     with connexion() as cx:
         return _creneau(cx, creneau_id)
 
-def reserver(patient_id, creneau_id, *, attendu=None):
+def reserver(cx, patient_id, creneau_id, *, attendu=None):
     """Réserver un créneau et retourner l'identifiant du rendez-vous."""
 
-    with connexion() as cx:
+    if not cx.in_transaction:
         cx.execute("BEGIN IMMEDIATE")
 
-        patient = cx.execute("""
-            SELECT 1 FROM utilisateur
-            WHERE id = ?
-            AND role = 'patient'
-            AND actif = 1
-        """, (patient_id,)).fetchone()
+    patient = cx.execute("""
+        SELECT 1 FROM utilisateur
+        WHERE id = ?
+        AND role = 'patient'
+        AND actif = 1
+    """, (patient_id,)).fetchone()
 
-        if not patient:
-            raise ErreurReservation(
-                "Connectez-vous avec un compte patient actif."
-            )
+    if not patient:
+        raise ErreurReservation(
+            "Connectez-vous avec un compte patient actif."
+        )
 
-        actuel = _creneau(cx, creneau_id)
+    actuel = _creneau(cx, creneau_id)
 
-        if attendu is not None and actuel != attendu:
-            raise ErreurReservation(
-                "Le créneau a changé. Vérifiez les nouvelles disponibilités."
-            )
+    if attendu is not None and actuel != attendu:
+        raise ErreurReservation(
+            "Le créneau a changé. Vérifiez les nouvelles disponibilités."
+        )
 
+    try:
         rdv = cx.execute("""
             INSERT INTO rendez_vous(patient_id, creneau_id, statut)
             VALUES (?, ?, 'CONFIRME')
         """, (patient_id, creneau_id))
 
         return rdv.lastrowid
+
+    except sqlite3.IntegrityError as erreur:
+        if (
+            erreur.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE
+            and "rendez_vous.creneau_id" in str(erreur)
+        ):
+            raise ErreurReservation(
+                "Ce créneau est déjà réservé."
+            ) from erreur
+
+        raise ErreurReservation(
+            "Impossible de confirmer ce rendez-vous."
+        ) from erreur

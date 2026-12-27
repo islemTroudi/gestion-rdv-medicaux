@@ -63,7 +63,8 @@ def test_confirmation():
 
     assert details["specialite"] == "Cardiologie"
 
-    numero = reserver(1, 10, attendu=details)
+    with db.connexion() as cx:
+        numero = reserver(cx, 1, 10, attendu=details)
 
     assert confirmes() == [(numero, 1, 10)]
 
@@ -71,7 +72,8 @@ def test_confirmation():
 @pytest.mark.parametrize("patient", [None, 3, 4, 99])
 def test_patient_invalide(patient):
     with pytest.raises(ErreurReservation, match="patient actif"):
-        reserver(patient, 10)
+        with db.connexion() as cx:
+            reserver(cx, patient, 10)
 
     assert not confirmes()
 
@@ -79,7 +81,8 @@ def test_patient_invalide(patient):
 @pytest.mark.parametrize("cid", [None, 11, 99])
 def test_creneau_invalide(cid):
     with pytest.raises(ErreurReservation):
-        reserver(1, cid)
+        with db.connexion() as cx:
+            reserver(cx, 1, cid)
 
     assert not confirmes()
 
@@ -95,16 +98,19 @@ def test_horaire_modifie():
         """)
 
     with pytest.raises(ErreurReservation, match="changé"):
-        reserver(1, 10, attendu=details)
+        with db.connexion() as cx:
+            reserver(cx, 1, 10, attendu=details)
 
     assert not confirmes()
 
 
 def test_annulation_libere_le_creneau():
-    premier = reserver(1, 10)
+    with db.connexion() as cx:
+        premier = reserver(cx, 1, 10)
 
     with pytest.raises(ErreurReservation, match="déjà réservé"):
-        reserver(2, 10)
+        with db.connexion() as cx:
+            reserver(cx, 2, 10)
 
     with db.connexion() as cx:
         cx.execute("""
@@ -113,7 +119,8 @@ def test_annulation_libere_le_creneau():
             WHERE id = ?
         """, (premier,))
 
-    second = reserver(2, 10)
+    with db.connexion() as cx:
+        second = reserver(cx, 2, 10)
 
     assert second != premier
     assert confirmes() == [(second, 2, 10)]
@@ -127,7 +134,11 @@ def test_deux_reservations_concurrentes():
         depart.wait()
 
         try:
-            return reserver(patient, 10, attendu=details), patient, 10
+            with db.connexion() as cx:
+                numero = reserver(
+                    cx, patient, 10, attendu=details
+                )
+                return numero, patient, 10
 
         except ErreurReservation as erreur:
             assert "déjà réservé" in str(erreur)
@@ -140,3 +151,12 @@ def test_deux_reservations_concurrentes():
     assert confirmes() == [
         r for r in resultats if r is not None
     ]
+
+
+def test_transaction_existante():
+    with db.connexion() as cx:
+        cx.execute("BEGIN")
+        reserver(cx, 1, 10)
+        cx.rollback()
+
+    assert not confirmes()
