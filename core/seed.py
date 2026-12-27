@@ -31,7 +31,7 @@ def remplir():
                 for h in (9, 10, 11, 14):
                     d = datetime.combine(date.today() + timedelta(days=j), time(h))
                     cx.execute("INSERT OR IGNORE INTO creneau(medecin_id,debut,fin) VALUES(?,?,?)",
-                               (mid, d.isoformat(" "), (d + timedelta(minutes=30)).isoformat(" ")))
+                               (mid, d.isoformat(" ", "minutes"), (d + timedelta(minutes=30)).isoformat(" ", "minutes")))
 
 
 if __name__ == "__main__":
