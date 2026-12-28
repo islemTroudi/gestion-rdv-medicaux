@@ -3,11 +3,17 @@ import os
 import streamlit as st
 
 from core.db import connexion, initialiser
+from services.auth_service import deconnecter, session_expiree
 from ui.theme import appliquer
 
 st.set_page_config(page_title="MediRDV", page_icon="➕", layout="wide")
 initialiser()
 appliquer()
+
+# US02 : fermeture de la session après 15 minutes d'inactivité
+if st.session_state.get("utilisateur") and session_expiree(st.session_state):
+    deconnecter(st.session_state)
+    st.warning("Session expirée. Veuillez vous reconnecter.")
 
 # Mode démo, pour tester avant que la connexion soit prête : RDV_DEMO=patient ou medecin
 demo = os.getenv("RDV_DEMO")
@@ -35,4 +41,7 @@ else:
              page("historique", "Mes rendez-vous"), page("gerer_rdv", "Gérer un rendez-vous"),
              page("profil", "Mon profil")]
 
-st.navigation(pages).run()
+navigation = st.navigation(pages)
+if utilisateur:
+    st.sidebar.button("Se déconnecter", on_click=deconnecter, args=(st.session_state,))
+navigation.run()
