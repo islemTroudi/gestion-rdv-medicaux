@@ -5,9 +5,9 @@ import streamlit as st
 from core.db import connexion, initialiser
 from services.auth_service import deconnecter, session_expiree
 from services.notification_service import creer_rappels, nombre_non_lues
-from ui.theme import appliquer
+from ui.theme import ASSETS, appliquer
 
-st.set_page_config(page_title="MediRendez", page_icon="💙", layout="wide")
+st.set_page_config(page_title="MediRendez", page_icon=str(ASSETS / "icons" / "calendar-check.svg"), layout="wide")
 initialiser()
 appliquer()
 
@@ -57,5 +57,7 @@ if utilisateur:
 
 navigation = st.navigation(pages, position="sidebar" if utilisateur else "top")
 if utilisateur:
-    st.sidebar.button("Se déconnecter", on_click=deconnecter, args=(st.session_state,))
+    st.sidebar.button("Se déconnecter", on_click=deconnecter, args=(st.session_state,),
+                      icon=":material/logout:", width="stretch")
+    st.sidebar.image(str(ASSETS / ("menu_medecin.png" if utilisateur["role"] == "medecin" else "menu_patient.png")))
 navigation.run()

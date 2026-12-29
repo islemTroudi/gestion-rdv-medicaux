@@ -33,4 +33,4 @@ if any(not n["lue"] for n in liste):
 if not liste:
     st.write("Aucune notification pour le moment.")
 for n in liste:
-    carte(("🔵 " if not n["lue"] else "") + n["message"], f"Envoyée le {n['cree_le'][:16]}")
+    carte(("Nouveau : " if not n["lue"] else "") + n["message"], f"Envoyée le {n['cree_le'][:16]}")
