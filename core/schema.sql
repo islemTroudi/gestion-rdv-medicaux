@@ -15,5 +15,9 @@ CREATE TABLE IF NOT EXISTS rendez_vous(
   creneau_id INTEGER NOT NULL REFERENCES creneau(id),
   statut TEXT NOT NULL DEFAULT 'CONFIRME' CHECK(statut IN ('CONFIRME','ANNULE')),
   cree_le TEXT NOT NULL DEFAULT (datetime('now','localtime')));
+CREATE TABLE IF NOT EXISTS jeton_reinitialisation(
+  empreinte TEXT PRIMARY KEY,
+  utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id),
+  expire_le REAL NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS un_rdv_actif_par_creneau
   ON rendez_vous(creneau_id) WHERE statut = 'CONFIRME';

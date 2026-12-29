@@ -10,6 +10,8 @@ with st.form("connexion"):
     mdp = st.text_input("Mot de passe", type="password")
     envoyer = st.form_submit_button("Se connecter")
 
+st.page_link("pages/mot_de_passe.py", label="Mot de passe oublié")
+
 if envoyer:
     with connexion() as cx:
         utilisateur = connecter(cx, email, mdp)
