@@ -22,4 +22,5 @@ def connexion():
 
 def initialiser():
     with connexion() as cx:
-        cx.executescript((RACINE / "core" / "schema.sql").read_text(encoding="utf-8"))
+        for fichier in ("schema.sql", "notifications.sql"):
+            cx.executescript((RACINE / "core" / fichier).read_text(encoding="utf-8"))

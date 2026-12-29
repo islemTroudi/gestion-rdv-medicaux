@@ -4,6 +4,7 @@ import streamlit as st
 
 from core.db import connexion, initialiser
 from services.auth_service import deconnecter, session_expiree
+from services.notification_service import creer_rappels, nombre_non_lues
 from ui.theme import appliquer
 
 st.set_page_config(page_title="MediRendez", page_icon="💙", layout="wide")
@@ -46,6 +47,13 @@ else:
              page("disponibilites", "Disponibilités"), page("reservation", "Réservation"),
              page("historique", "Mes rendez-vous"), page("gerer_rdv", "Gérer un rendez-vous"),
              page("profil", "Mon profil")]
+
+if utilisateur:
+    with connexion() as cx:
+        creer_rappels(cx, utilisateur["id"])
+        non_lues = nombre_non_lues(cx, utilisateur["id"])
+    pages.append(st.Page("pages/notifications.py", url_path="notifications", icon=":material/notifications:",
+                         title=f"Notifications ({non_lues})" if non_lues else "Notifications"))
 
 navigation = st.navigation(pages, position="sidebar" if utilisateur else "top")
 if utilisateur:
