@@ -6,7 +6,7 @@ from core.db import connexion, initialiser
 from services.auth_service import deconnecter, session_expiree
 from ui.theme import appliquer
 
-st.set_page_config(page_title="MediRDV", page_icon="➕", layout="wide")
+st.set_page_config(page_title="MediRendez", page_icon="💙", layout="wide")
 initialiser()
 appliquer()
 
@@ -24,8 +24,14 @@ if demo in ("patient", "medecin") and "utilisateur" not in st.session_state:
         st.session_state.utilisateur = dict(u)
 
 
+ICONES = {"accueil": "home", "accueil_medecin": "home", "inscription": "person_add", "connexion": "login",
+          "medecins": "add_circle", "disponibilites": "schedule", "reservation": "event_available",
+          "historique": "calendar_month", "gerer_rdv": "edit_calendar", "profil": "person",
+          "medecin_creneaux": "schedule"}
+
+
 def page(fichier, titre, **options):
-    return st.Page(f"pages/{fichier}.py", title=titre, **options)
+    return st.Page(f"pages/{fichier}.py", title=titre, icon=f":material/{ICONES[fichier]}:", **options)
 
 
 utilisateur = st.session_state.get("utilisateur")
@@ -41,7 +47,7 @@ else:
              page("historique", "Mes rendez-vous"), page("gerer_rdv", "Gérer un rendez-vous"),
              page("profil", "Mon profil")]
 
-navigation = st.navigation(pages)
+navigation = st.navigation(pages, position="sidebar" if utilisateur else "top")
 if utilisateur:
     st.sidebar.button("Se déconnecter", on_click=deconnecter, args=(st.session_state,))
 navigation.run()

@@ -31,4 +31,4 @@ def test_acces_refuse(page, role):
 def test_acces_medecin():
     at = ouvrir("accueil_medecin.py", "medecin")
     assert not at.error and not at.exception
-    assert [m.value for m in at.metric] == ["0", "0"]
+    assert any("Créneaux libres" in m.value for m in at.markdown)

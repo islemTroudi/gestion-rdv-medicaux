@@ -3,7 +3,7 @@ import streamlit as st
 
 from core.db import connexion
 from services.creneau_service import lister_creneaux
-from ui.theme import banniere
+from ui.theme import avatar_medecin, banniere, tuiles
 
 utilisateur = st.session_state.get("utilisateur")
 if not utilisateur or utilisateur["role"] != "medecin":
@@ -14,10 +14,10 @@ with connexion() as cx:
     creneaux = lister_creneaux(cx, utilisateur["id"])
 reserves = sum(c["reserve"] for c in creneaux)
 
-banniere(f"Bonjour, Dr {utilisateur['prenom']} !", "Gérez vos disponibilités.")
-gauche, droite = st.columns(2)
-gauche.metric("Créneaux libres à venir", len(creneaux) - reserves, border=True)
-droite.metric("Créneaux réservés à venir", reserves, border=True)
+banniere(f"Bonjour, Dr {utilisateur['prenom']} !", "Gérez vos disponibilités en toute simplicité.",
+         avatar_medecin(utilisateur["prenom"]), bleu=True)
+tuiles(("🕒", len(creneaux) - reserves, "Créneaux libres à venir"),
+       ("📅", reserves, "Créneaux réservés à venir"))
 
 if st.button("Gérer mes créneaux", type="primary"):
     st.switch_page("pages/medecin_creneaux.py")
