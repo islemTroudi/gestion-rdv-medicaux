@@ -20,6 +20,7 @@ def remplir():
     initialiser()
     mdp = hacher("Demo1234!")  # comptes de démonstration uniquement
     with connexion() as cx:
+        ajouter(cx, "Systeme", "Admin", "admin", mdp)
         for nom, prenom in PATIENTS:
             ajouter(cx, nom, prenom, "patient", mdp)
         for nom, prenom, spec in MEDECINS:

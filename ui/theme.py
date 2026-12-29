@@ -89,11 +89,11 @@ def puce(nom, texte, couleur="bleu"):
                 unsafe_allow_html=True)
 
 
-def ligne_rdv(debut, titre, detail):
+def ligne_rdv(debut, titre, detail, statut="CONFIRME"):
     mois = "Janv. Févr. Mars Avr. Mai Juin Juil. Août Sept. Oct. Nov. Déc.".split()[int(debut[5:7]) - 1]
     st.markdown(f'<div class="ligne"><div class="date">{debut[8:10]}<small>{mois}</small></div>'
                 f'<div><b>{html.escape(titre)}</b><br>{html.escape(detail)} à {debut[11:16].replace(":", "h")}</div>'
-                '<span class="badge">Confirmé</span></div>', unsafe_allow_html=True)
+                f'<span class="badge">{"Confirmé" if statut == "CONFIRME" else "En attente"}</span></div>', unsafe_allow_html=True)
 
 
 def profil(nom):

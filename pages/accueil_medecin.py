@@ -25,6 +25,10 @@ with connexion() as cx:
            WHERE c.medecin_id=? AND r.statut='CONFIRME' ORDER BY c.debut""", (uid,)).fetchall()
 maintenant = datetime.now().isoformat(" ", "minutes")
 jour, semaine = date.today().isoformat(), (date.today() + timedelta(days=7)).isoformat()
+with connexion() as cx:
+    en_attente = cx.execute(
+        """SELECT COUNT(*) FROM rendez_vous r JOIN creneau c ON c.id=r.creneau_id
+           WHERE c.medecin_id=? AND r.statut='EN_ATTENTE' AND c.debut>?""", (uid, maintenant)).fetchone()[0]
 non_lues = sum(not n["lue"] for n in notifications)
 
 _, cloche, nom = st.columns([6, 1, 1.6], vertical_alignment="center")
@@ -41,6 +45,9 @@ tuiles(("calendar-days", sum(r["debut"][:10] == jour for r in agenda), "Rendez-v
 
 if st.button(f"Demandes en attente ({attente})", icon=":material/pending_actions:"):
     st.switch_page("pages/demandes.py")
+if st.button(f"Demandes à traiter : {en_attente}", icon=":material/pending_actions:", width="stretch"):
+    st.switch_page("pages/demandes.py")
+
 gauche, droite = st.columns([1.8, 1], gap="medium")
 with gauche.container(border=True):
     st.subheader("Mon agenda", anchor=False)

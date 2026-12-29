@@ -30,7 +30,7 @@ if not u:
 with connexion() as cx:
     non_lues = nombre_non_lues(cx, u["id"])
 a_venir, passes = historique(u["id"])
-prochains = sorted((r for r in a_venir if r["statut"] == "CONFIRME"), key=lambda r: r["debut"])
+prochains = sorted((r for r in a_venir if r["statut"] in ("CONFIRME", "EN_ATTENTE")), key=lambda r: r["debut"])
 
 _, cloche, nom = st.columns([6, 1, 1.4], vertical_alignment="center")
 cloche.page_link("pages/notifications.py", label=str(non_lues), icon=":material/notifications:")
@@ -55,7 +55,7 @@ with liste.container(border=True):
     if not prochains:
         st.info("Aucun rendez-vous confirmé à venir.")
     for r in prochains[:3]:
-        ligne_rdv(r["debut"], r["specialite"], f"Dr {r['prenom']} {r['nom']},")
+        ligne_rdv(r["debut"], r["specialite"], f"Dr {r['prenom']} {r['nom']},", r["statut"])
     st.page_link("pages/historique.py", label="Voir tous mes rendez-vous", icon=":material/arrow_forward:")
 with aide.container(border=True):
     st.subheader("Besoin d’aide ?", anchor=False)
