@@ -16,6 +16,7 @@ with formulaire:
         email = st.text_input("E-mail")
         mdp = st.text_input("Mot de passe", type="password")
         envoyer = st.form_submit_button("Se connecter", type="primary", width="stretch")
+    st.page_link("pages/mot_de_passe.py", label="Mot de passe oublié")
 
     if envoyer:
         with connexion() as cx:
