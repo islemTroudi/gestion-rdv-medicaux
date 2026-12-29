@@ -22,7 +22,7 @@ if not u:
     st.subheader("Comment ça marche ?", anchor=False, text_alignment="center")
     tuiles(("user", "1", "Créez votre compte", "bleu"),
            ("calendar-days", "2", "Choisissez un médecin et une date", "bleu"),
-           ("calendar-check", "3", "Confirmez votre rendez-vous", "vert"))
+           ("calendar-check", "3", "Envoyez votre demande", "vert"))
     st.markdown('<div class="pied">MediRendez<small>Votre santé, notre priorité</small></div>',
                 unsafe_allow_html=True)
     st.stop()
@@ -45,11 +45,15 @@ tuiles(("calendar-days", len(prochains), "Rendez-vous à venir", "bleu"),
        ("clock", len(passes), "Rendez-vous passés", "vert"),
        ("bell", non_lues, "Notifications non lues", "violet"))
 
+attente = sum(r["statut"] == "EN_ATTENTE" for r in a_venir)
+if attente:
+    st.page_link("pages/historique.py", label=f"Demandes en attente ({attente})", icon=":material/pending_actions:")
+
 liste, aide = st.columns([2.6, 1], gap="medium")
 with liste.container(border=True):
     st.subheader("Mes prochains rendez-vous", anchor=False)
     if not prochains:
-        st.info("Aucun rendez-vous à venir.")
+        st.info("Aucun rendez-vous confirmé à venir.")
     for r in prochains[:3]:
         ligne_rdv(r["debut"], r["specialite"], f"Dr {r['prenom']} {r['nom']},")
     st.page_link("pages/historique.py", label="Voir tous mes rendez-vous", icon=":material/arrow_forward:")

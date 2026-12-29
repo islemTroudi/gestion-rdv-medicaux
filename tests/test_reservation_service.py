@@ -47,18 +47,18 @@ def base(tmp_path, monkeypatch):
         """)
 
 
-def confirmes():
+def en_attente():
     with db.connexion() as cx:
         return [
             tuple(r) for r in cx.execute("""
                 SELECT id, patient_id, creneau_id
                 FROM rendez_vous
-                WHERE statut = 'CONFIRME'
+                WHERE statut = 'EN_ATTENTE'
             """)
         ]
 
 
-def test_confirmation():
+def test_creation_en_attente():
     details = recapitulatif(10)
 
     assert details["specialite"] == "Cardiologie"
@@ -66,7 +66,7 @@ def test_confirmation():
     with db.connexion() as cx:
         numero = reserver(cx, 1, 10, attendu=details)
 
-    assert confirmes() == [(numero, 1, 10)]
+    assert en_attente() == [(numero, 1, 10)]
 
 
 @pytest.mark.parametrize("patient", [None, 3, 4, 99])
@@ -75,7 +75,7 @@ def test_patient_invalide(patient):
         with db.connexion() as cx:
             reserver(cx, patient, 10)
 
-    assert not confirmes()
+    assert not en_attente()
 
 
 @pytest.mark.parametrize("cid", [None, 11, 99])
@@ -84,7 +84,7 @@ def test_creneau_invalide(cid):
         with db.connexion() as cx:
             reserver(cx, 1, cid)
 
-    assert not confirmes()
+    assert not en_attente()
 
 
 def test_horaire_modifie():
@@ -101,7 +101,7 @@ def test_horaire_modifie():
         with db.connexion() as cx:
             reserver(cx, 1, 10, attendu=details)
 
-    assert not confirmes()
+    assert not en_attente()
 
 
 def test_annulation_libere_le_creneau():
@@ -123,7 +123,7 @@ def test_annulation_libere_le_creneau():
         second = reserver(cx, 2, 10)
 
     assert second != premier
-    assert confirmes() == [(second, 2, 10)]
+    assert en_attente() == [(second, 2, 10)]
 
 
 def test_deux_reservations_concurrentes():
@@ -148,7 +148,7 @@ def test_deux_reservations_concurrentes():
         resultats = list(pool.map(tentative, [1, 2]))
 
     assert resultats.count(None) == 1
-    assert confirmes() == [
+    assert en_attente() == [
         r for r in resultats if r is not None
     ]
 
@@ -159,4 +159,4 @@ def test_transaction_existante():
         reserver(cx, 1, 10)
         cx.rollback()
 
-    assert not confirmes()
+    assert not en_attente()

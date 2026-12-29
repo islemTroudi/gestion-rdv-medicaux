@@ -71,7 +71,7 @@ try:
         afficher(c)
 
         confirmer = st.button(
-            "Confirmer la réservation",
+            "Envoyer la demande",
             type="primary",
             key=cle
         )
@@ -84,7 +84,7 @@ try:
 
         zone.empty()
 
-        st.success(f"Rendez-vous n° {numero} confirmé.")
+        st.success(f"Demande n° {numero} envoyée. En attente de la réponse du médecin.")
         afficher(c)
 
         st.page_link(

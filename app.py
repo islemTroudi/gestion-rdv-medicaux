@@ -28,7 +28,7 @@ if demo in ("patient", "medecin") and "utilisateur" not in st.session_state:
 ICONES = {"accueil": "home", "accueil_medecin": "home", "inscription": "person_add", "connexion": "login",
           "medecins": "add_circle", "disponibilites": "schedule", "reservation": "event_available",
           "historique": "calendar_month", "gerer_rdv": "edit_calendar", "profil": "person",
-          "medecin_creneaux": "schedule"}
+          "medecin_creneaux": "schedule", "demandes": "pending_actions"}
 
 
 def page(fichier, titre, **options):
@@ -41,6 +41,7 @@ if not utilisateur:
              page("connexion", "Se connecter")]
 elif utilisateur["role"] == "medecin":
     pages = [page("accueil_medecin", "Accueil", default=True),
+             page("demandes", "Demandes"),
              page("medecin_creneaux", "Mes créneaux")]
 else:
     pages = [page("accueil", "Accueil", default=True), page("medecins", "Médecins"),

@@ -30,7 +30,7 @@ def etat(cx):
 def test_modifier():
     cx = base_test()
     modifier(cx, 1, 2, 1)
-    assert etat(cx) == (2, "CONFIRME")
+    assert etat(cx) == (2, "EN_ATTENTE")
 
 
 def test_modification_refusee_a_moins_de_24h():

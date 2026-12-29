@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS creneau(
 CREATE TABLE IF NOT EXISTS rendez_vous(
   id INTEGER PRIMARY KEY, patient_id INTEGER NOT NULL REFERENCES utilisateur(id),
   creneau_id INTEGER NOT NULL REFERENCES creneau(id),
-  statut TEXT NOT NULL DEFAULT 'CONFIRME' CHECK(statut IN ('CONFIRME','ANNULE')),
+  statut TEXT NOT NULL DEFAULT 'EN_ATTENTE' CHECK(statut IN ('EN_ATTENTE','CONFIRME','REFUSE','ANNULE')),
   cree_le TEXT NOT NULL DEFAULT (datetime('now','localtime')));
 CREATE UNIQUE INDEX IF NOT EXISTS un_rdv_actif_par_creneau
-  ON rendez_vous(creneau_id) WHERE statut = 'CONFIRME';
+  ON rendez_vous(creneau_id) WHERE statut IN ('EN_ATTENTE','CONFIRME');

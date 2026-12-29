@@ -7,14 +7,14 @@ from datetime import datetime, timedelta
 
 def creneaux_libres(conn: sqlite3.Connection, medecin_id: int,
                     maintenant: datetime | None = None) -> list[dict]:
-    """Créneaux futurs sans rendez-vous confirmé, triés par date."""
+    """Créneaux futurs sans demande en attente ni rendez-vous confirmé, triés par date."""
     limite = (maintenant or datetime.now()).strftime("%Y-%m-%d %H:%M")
     lignes = conn.execute(
         """
         SELECT c.id, c.debut, c.fin FROM creneau c
         WHERE c.medecin_id = ? AND c.debut > ?
           AND NOT EXISTS (SELECT 1 FROM rendez_vous r
-                          WHERE r.creneau_id = c.id AND r.statut = 'CONFIRME')
+                          WHERE r.creneau_id = c.id AND r.statut IN ('EN_ATTENTE','CONFIRME'))
         ORDER BY c.debut
         """,
         (medecin_id, limite),
@@ -32,7 +32,7 @@ def lister_creneaux(conn: sqlite3.Connection, medecin_id: int) -> list[dict]:
         """
         SELECT c.id, c.debut, c.fin,
                EXISTS (SELECT 1 FROM rendez_vous r
-                       WHERE r.creneau_id = c.id AND r.statut = 'CONFIRME')
+                       WHERE r.creneau_id = c.id AND r.statut IN ('EN_ATTENTE','CONFIRME'))
         FROM creneau c WHERE c.medecin_id = ? AND c.debut > ?
         ORDER BY c.debut
         """,

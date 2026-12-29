@@ -49,12 +49,15 @@ def executer(action, message, *args):
         st.rerun()
 
 
+if rdvs[rdv_id]["statut"] == "EN_ATTENTE":
+    st.info("Cette demande attend la réponse du médecin.")
 st.subheader("Modifier")
+st.caption("Tout changement d’horaire nécessite une nouvelle validation du médecin.")
 if libres:
     creneau_id = st.selectbox("Nouveau créneau", list(libres),
                               format_func=lambda i: afficher(libres[i]))
     if st.button("Modifier le rendez-vous"):
-        executer(modifier, "Rendez-vous modifié.",
+        executer(modifier, "Nouvel horaire demandé. En attente de validation.",
                  rdv_id, creneau_id, utilisateur["id"])
 else:
     st.info("Aucun autre créneau disponible pour ce médecin.")

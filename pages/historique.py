@@ -18,7 +18,8 @@ except sqlite3.Error:
     st.error("Impossible de charger vos rendez-vous. Réessayez dans un instant.")
     st.stop()
 
-couleurs = {"Confirmé": "green", "Annulé": "red", "Passé": "gray"}
+couleurs = {"Confirmé": "green", "Annulé": "red", "Passé": "gray",
+            "En attente": "orange", "Refusé": "red", "Sans réponse": "gray"}
 
 
 def afficher(liste, message):
@@ -37,14 +38,20 @@ def afficher(liste, message):
             with action:
                 etat = rdv["etat"]
                 st.markdown(f":{couleurs[etat]}[**{etat}**]")
-                if etat == "Confirmé" and st.button("Gérer", key=f"gerer_{rdv['rdv_id']}"):
+                if etat in ("Confirmé", "En attente") and st.button("Gérer", key=f"gerer_{rdv['rdv_id']}"):
                     st.session_state["rdv_id"] = rdv["rdv_id"]
                     st.switch_page("pages/gerer_rdv.py")
 
 
 st.page_link("pages/medecins.py", label="Prendre un rendez-vous")
-prochains, precedents = st.tabs([f"À venir ({len(a_venir)})", f"Passés ({len(passes)})"])
+actifs = [r for r in a_venir if r["statut"] in ("EN_ATTENTE", "CONFIRME")]
+clos = [r for r in a_venir if r["statut"] in ("ANNULE", "REFUSE")]
+prochains, precedents, autres = st.tabs([
+    f"À venir ({len(actifs)})", f"Passés ({len(passes)})", f"Annulés ou refusés (dates futures) ({len(clos)})"
+])
 with prochains:
-    afficher(a_venir, "Aucun rendez-vous à venir. Choisissez un médecin pour réserver.")
+    afficher(actifs, "Aucun rendez-vous à venir. Choisissez un médecin pour réserver.")
 with precedents:
     afficher(passes, "Aucun rendez-vous passé à afficher.")
+with autres:
+    afficher(clos, "Aucune annulation ni demande refusée pour une date future.")

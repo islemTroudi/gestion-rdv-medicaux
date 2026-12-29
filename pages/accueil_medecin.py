@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 import streamlit as st
 
 from core.db import connexion
+from services.decision_service import demandes
 from services import notification_service as ns
 from services.creneau_service import lister_creneaux
 from ui.theme import carte, heros, ligne_rdv, profil, tuiles
@@ -15,6 +16,7 @@ if not utilisateur or utilisateur["role"] != "medecin":
 
 uid = utilisateur["id"]
 with connexion() as cx:
+    attente = len(demandes(cx, uid))
     creneaux = lister_creneaux(cx, uid)
     notifications = ns.lister(cx, uid)
     agenda = cx.execute(
@@ -37,6 +39,8 @@ tuiles(("calendar-days", sum(r["debut"][:10] == jour for r in agenda), "Rendez-v
        ("calendar-check", sum(jour <= r["debut"][:10] < semaine for r in agenda), "Rendez-vous sur 7 jours", "violet"),
        ("clock", sum(not c["reserve"] for c in creneaux), "Créneaux libres à venir", "orange"))
 
+if st.button(f"Demandes en attente ({attente})", icon=":material/pending_actions:"):
+    st.switch_page("pages/demandes.py")
 gauche, droite = st.columns([1.8, 1], gap="medium")
 with gauche.container(border=True):
     st.subheader("Mon agenda", anchor=False)

@@ -24,9 +24,10 @@ def historique(patient_id, *, maintenant=None):
         for ligne in lignes:
             rdv = dict(ligne)
             futur = datetime.fromisoformat(rdv["debut"]) > limite
-            if rdv["statut"] == "ANNULE":
-                rdv["etat"] = "Annulé"
-            else:
-                rdv["etat"] = "Confirmé" if futur else "Passé"
+            rdv["etat"] = {
+                "ANNULE": "Annulé", "REFUSE": "Refusé",
+                "EN_ATTENTE": "En attente" if futur else "Sans réponse",
+                "CONFIRME": "Confirmé" if futur else "Passé",
+            }[rdv["statut"]]
             (a_venir if futur else passes).append(rdv)
     return a_venir, passes

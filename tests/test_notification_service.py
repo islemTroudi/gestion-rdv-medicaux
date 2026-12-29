@@ -15,7 +15,7 @@ def base(tmp_path, monkeypatch):
 
 def reserver(cx):
     c = cx.execute("SELECT id, medecin_id, debut FROM creneau ORDER BY debut, id LIMIT 1").fetchone()
-    cx.execute("INSERT INTO rendez_vous(patient_id,creneau_id) VALUES(1,?)", (c["id"],))
+    cx.execute("INSERT INTO rendez_vous(patient_id,creneau_id,statut) VALUES(1,?,'CONFIRME')", (c["id"],))
     return c
 
 

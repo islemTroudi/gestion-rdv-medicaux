@@ -19,7 +19,7 @@ def _creneau(cx, creneau_id):
                EXISTS (
                    SELECT 1 FROM rendez_vous r
                    WHERE r.creneau_id = c.id
-                   AND r.statut = 'CONFIRME'
+                   AND r.statut IN ('EN_ATTENTE','CONFIRME')
                ) AS pris
 
         FROM creneau c
@@ -82,7 +82,7 @@ def reserver(cx, patient_id, creneau_id, *, attendu=None):
     try:
         rdv = cx.execute("""
             INSERT INTO rendez_vous(patient_id, creneau_id, statut)
-            VALUES (?, ?, 'CONFIRME')
+            VALUES (?, ?, 'EN_ATTENTE')
         """, (patient_id, creneau_id))
 
         return rdv.lastrowid
@@ -97,5 +97,5 @@ def reserver(cx, patient_id, creneau_id, *, attendu=None):
             ) from erreur
 
         raise ErreurReservation(
-            "Impossible de confirmer ce rendez-vous."
+            "Impossible d’envoyer cette demande."
         ) from erreur
