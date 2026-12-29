@@ -40,7 +40,7 @@ utilisateur = st.session_state.get("utilisateur")
 if not utilisateur:
     pages = [page("accueil", "Accueil", default=True), page("inscription", "Créer un compte"),
              page("connexion", "Se connecter"),
-             page("mot_de_passe", "Mot de passe oublié")]
+             page("mot_de_passe", "Mot de passe oublié", visibility="hidden")]
 elif utilisateur["role"] == "admin":
     pages = [page("admin", "Administration", default=True)]
 elif utilisateur["role"] == "medecin":

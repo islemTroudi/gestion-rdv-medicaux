@@ -20,4 +20,12 @@ Tests : `python -m pytest -q`
 - **Médecin** : accepter ou refuser les demandes, consulter son planning, gérer ses créneaux.
 - **Administrateur** : créer et désactiver des comptes.
 
-Les e-mails (notifications, mot de passe oublié) sont **simulés** : aucun message réel n'est envoyé.
+## E-mail réel (mot de passe oublié)
+Créer `.streamlit/secrets.toml` (jamais envoyé sur Git) :
+
+    [email]
+    utilisateur = "votre.adresse@gmail.com"
+    mot_de_passe = "mot de passe d'application"
+    url = "http://localhost:8501"
+
+Les notifications restent dans l'application.

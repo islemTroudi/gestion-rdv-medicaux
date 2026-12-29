@@ -1,11 +1,20 @@
 """US04 - Mot de passe oublié (e-mail simulé)."""
+import smtplib
+
 import streamlit as st
 
 from core.db import connexion
+from services.email_service import envoyer as envoyer_email
 from services.reinitialisation_service import demander, reinitialiser
 
 st.title("Mot de passe oublié")
-st.warning("Simulation : aucun e-mail réel n'est envoyé. Le message s'affiche ici.")
+
+def configuration_email():
+    try:
+        return dict(st.secrets["email"])
+    except (KeyError, FileNotFoundError):
+        return None
+
 
 jeton = st.query_params.get("jeton")
 
@@ -33,7 +42,19 @@ else:
     if envoyer:
         with connexion() as cx:
             nouveau = demander(cx, email)
-        st.success("Si un compte existe pour cet e-mail, un lien a été envoyé.")
-        if nouveau:
-            st.info("E-mail simulé, lien valable 24 heures : "
-                    f"[Réinitialiser mon mot de passe](mot_de_passe?jeton={nouveau})")
+        config = configuration_email()
+        if nouveau and config:
+            lien = f"{config.get('url', 'http://localhost:8501')}/mot_de_passe?jeton={nouveau}"
+            try:
+                with st.spinner("Envoi en cours..."):
+                    envoyer_email(config, email.strip(), "Réinitialisation de votre mot de passe",
+                                  "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien "
+                                  f"(valable 24 heures) :\n{lien}\n\nSi vous n'êtes pas à l'origine "
+                                  "de cette demande, ignorez ce message.\n\nMediRendez")
+            except (OSError, smtplib.SMTPException):
+                st.error("L'e-mail n'a pas pu être envoyé. Réessayez plus tard.")
+                st.stop()
+        st.success("Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.")
+        if nouveau and not config:
+            st.caption("Envoi d'e-mails non configuré sur ce poste : "
+                       f"[ouvrir le lien](mot_de_passe?jeton={nouveau})")

@@ -22,7 +22,6 @@ def regler():
 
 
 st.title("Notifications")
-st.info("Démonstration : aucun e-mail réel n'est envoyé. Chaque message ci-dessous simule un e-mail.")
 with connexion() as cx:
     liste = ns.lister(cx, u["id"])
     actifs = ns.rappels_actifs(cx, u["id"])
@@ -33,4 +32,4 @@ if any(not n["lue"] for n in liste):
 if not liste:
     st.write("Aucune notification pour le moment.")
 for n in liste:
-    carte(("Nouveau : " if not n["lue"] else "") + n["message"], f"Envoyée le {n['cree_le'][:16]}")
+    carte(("Nouveau : " if not n["lue"] else "") + n["message"], f"Reçue le {n['cree_le'][:16]}")
