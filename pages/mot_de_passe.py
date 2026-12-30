@@ -39,7 +39,9 @@ else:
     with st.form("demande"):
         email = st.text_input("E-mail")
         envoyer = st.form_submit_button("Recevoir le lien", type="primary")
-    if envoyer:
+    if envoyer and not email.strip():
+        st.error("Veuillez saisir votre adresse e-mail.")
+    elif envoyer:
         with connexion() as cx:
             nouveau = demander(cx, email)
         config = configuration_email()
