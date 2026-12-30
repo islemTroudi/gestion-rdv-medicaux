@@ -6,6 +6,7 @@ import streamlit as st
 from core.db import connexion
 from services.email_service import envoyer as envoyer_email
 from services.reinitialisation_service import demander, reinitialiser
+from services.reinitialisation_service import demander, lien_valide, reinitialiser
 
 st.title("Mot de passe oublié")
 
@@ -19,6 +20,12 @@ def configuration_email():
 jeton = st.query_params.get("jeton")
 
 if jeton:
+    with connexion() as cx:
+        valide = lien_valide(cx, jeton)
+    if not valide:
+        st.error("Lien invalide ou expiré. Faites une nouvelle demande.")
+        st.page_link("pages/connexion.py", label="Retour à la connexion")
+        st.stop()
     with st.form("nouveau"):
         mdp = st.text_input("Nouveau mot de passe", type="password")
         confirmation = st.text_input("Confirmer le mot de passe", type="password")

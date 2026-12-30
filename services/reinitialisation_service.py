@@ -41,3 +41,7 @@ def reinitialiser(cx, jeton, mdp, maintenant=None):
         raise ValueError("Le mot de passe est trop long.")
     cx.execute("UPDATE utilisateur SET mdp_hash = ? WHERE id = ?", (hacher(mdp), ligne[0]))
     cx.execute("DELETE FROM jeton_reinitialisation WHERE utilisateur_id = ?", (ligne[0],))
+def lien_valide(cx, jeton):
+    return cx.execute(
+        "SELECT 1 FROM jeton_reinitialisation WHERE empreinte = ? AND expire_le > ?",
+        (_empreinte(jeton), time.time())).fetchone() is not None
