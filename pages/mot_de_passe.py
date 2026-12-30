@@ -5,7 +5,6 @@ import streamlit as st
 
 from core.db import connexion
 from services.email_service import envoyer as envoyer_email
-from services.reinitialisation_service import demander, reinitialiser
 from services.reinitialisation_service import demander, lien_valide, reinitialiser
 
 st.title("Mot de passe oublié")
